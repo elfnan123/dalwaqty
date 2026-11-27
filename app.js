@@ -13,9 +13,11 @@ const tk=()=>S.service==='errand'?'from':'detail';
 const auto=()=>S.km!=null&&!S.override;
 const dist=()=>auto()?S.km:S.distance;
 const distTxt=()=>{const d=dist();return Number.isInteger(d)?String(d):d.toFixed(1);};
+const WA='201018119790';
 const ev=x=>esc(x)||'—';
-const FILES_DEF=[['nid','صورة البطاقة (الرقم القومي)'],['dl','صورة رخصة القيادة'],['ml','صورة رخصة الموتوسيكل'],['mp','صورة الموتوسيكل'],['pp','صورة شخصية'],['cr','صورة الفيش والتشبيه']];
-S.reg={name:'',phone:'',dob:'',gname:'',gphone:'',files:{}};
+const waUrl=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
+const gmap=p=>p&&p.lat!=null?'https://www.google.com/maps?q='+p.lat+','+p.lon:'';
+S.reg={name:'',phone:'',dob:'',area:'',bike:'',gname:'',gphone:''};S.note='';
 const dig=x=>String(x).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');
 const okPhone=x=>/^01[0125]\d{8}$/.test(dig(x));
 const ageOf=d=>{if(!d)return null;const b=new Date(d),n=new Date();let a=n.getFullYear()-b.getFullYear();const m=n.getMonth()-b.getMonth();if(m<0||(m===0&&n.getDate()<b.getDate()))a--;return a;};
@@ -38,39 +40,44 @@ const icons={
  pin:sv('<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/>',14),
  bike:sv('<path d="M6 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M18 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M6 16h5l3-6h3"/><path d="M14 10h-3"/><path d="M9 16l2-4"/>',40),
  check:sv('<path d="m5 12.5 4.5 4.5L19 7.5"/>',26),
+ wa:sv('<path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 8 19.6L3 21Z"/><path d="M9 9.5c.5 2.5 3 5 5.5 5.5l1.2-1.2-2-1-.8.8c-1-.4-1.9-1.3-2.3-2.3l.8-.8-1-2L9 9.5Z"/>',18),
  back:sv('<path d="M10 6l6 6-6 6"/>',16)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const price=()=>{const p=pricing[S.service];return Math.max(p.min,Math.round(p.base+p.perKm*Math.max(1,dist())));};
 function map(p){const pts=[[36,118],[150,62],[222,46],[268,30]];const [cx,cy]=pts[Math.min(p,3)];
  return `<svg class="map" viewBox="0 0 300 150" aria-hidden="true"><defs><pattern id="g" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0v24" fill="none" stroke="#eeeae7"/></pattern></defs><rect width="300" height="150" fill="#f7f5f3"/><rect width="300" height="150" fill="url(#g)"/><path d="M36 118C96 118 92 66 150 62S232 50 268 30" fill="none" stroke="#cfd8d4" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/><circle cx="36" cy="118" r="5" fill="#251f21"/><circle cx="268" cy="30" r="5" fill="#73a89a"/><circle cx="${cx}" cy="${cy}" r="9" fill="#73a89a" opacity=".18"/><circle cx="${cx}" cy="${cy}" r="4.5" fill="#4c8074"/></svg>`;}
-function orderText(){const f=S.fields,l=fieldLabels[S.service];return ['طلب جديد',`الخدمة: ${labels[S.service]}`,`${l.from}: ${f.from}`,`${l.to}: ${f.to}`,`${l.detail}: ${f.detail||'—'}`,`المسافة: ${distTxt()} كم`,`السعر المتفق عليه: ${fare()} ج`].join('\n');}
+function orderText(){const f=S.fields,er=S.service==='errand',o=off(),L=[];
+ L.push('طلب جديد من تطبيق دلوقتي','الخدمة: '+labels[S.service]);
+ if(er){L.push('المطلوب: '+(f.from||'—'),'المحل أو المكان: '+(f.to||'—'),'التوصيل لـ: '+(f.detail||'—'));}
+ else{L.push('من: '+(f.from||'—'),'إلى: '+(f.to||'—'),fieldLabels[S.service].detail+': '+(f.detail||'—'));}
+ L.push('المسافة: '+distTxt()+' كم','السعر التقديري: '+price()+' ج','السعر اللي أنا عايزه: '+o+' ج');
+ if(S.note&&S.note.trim())L.push('ملاحظة: '+S.note.trim());
+ const m1=gmap(S.a),m2=gmap(S.b);if(m1)L.push('موقعي: '+m1);if(m2)L.push('الوجهة: '+m2);
+ return L.join('\n');}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
 function view(){
  const f=S.fields,l=fieldLabels[S.service],pr=fare();
- if(S.screen==='home')return `<div class="top"><span class="brand"><span class="mark"><svg viewBox="-34 -34 68 68" width="20" height="20"><path d="M0-30L30-15V15L0 30L-30 15V-15Z" fill="#fff"/><path d="M0-30L30-15L0 0L-30-15Z" fill="#FFD2B3"/><path d="M0 0V30" stroke="#FF6A13" stroke-width="5"/></svg></span>دلوقتي</span><span class="tag">نموذج</span></div>
+ if(S.screen==='home')return `<div class="top"><span class="brand"><span class="mark"><svg viewBox="-34 -34 68 68" width="20" height="20"><path d="M0-30L30-15V15L0 30L-30 15V-15Z" fill="#fff"/><path d="M0-30L30-15L0 0L-30-15Z" fill="#FFD2B3"/><path d="M0 0V30" stroke="#FF6A13" stroke-width="5"/></svg></span>دلوقتي</span><span class="tag">إصدار أولي</span></div>
  <p class="where">${icons.pin} هنحدد موقعك لما تطلب</p><p class="h1">محتاج إيه دلوقتي؟</p>
  <div class="tiles">${services.map(s=>`<button class="tile" data-pick="${s.id}"><span class="ico">${icons[s.id]}</span><span class="tile-body"><span class="tile-title">${s.title}</span><span class="tile-sub">${s.sub}</span></span><span class="tile-val">${s.from}</span></button>`).join('')}</div>
- <p class="hint">اختار الخدمة، اكتب التفاصيل، وشوف الطلب بيمشي إزاي.</p>
+ <p class="hint">اختار الخدمة واكتب التفاصيل، والطلب بيتبعت على واتساب.</p>
  <div class="actions"><button class="btn" data-go="about">شارك التطبيق</button><button class="btn" data-go="reg">سجّل ككابتن</button></div>
- <p class="foot">نموذج للعرض. مفيش طلبات حقيقية ولا كباتن، والأسعار تقديرية للتوضيح. · v9</p>`;
+ <p class="foot">الطلب بيوصل لصاحب التطبيق على واتساب وهو اللي بيرتبلك الكابتن. الأسعار تقديرية وبتتأكد على واتساب. · v10</p>`;
  if(S.screen==='reg'){const r=S.reg;return `<button class="back" data-go="home">${icons.back} رجوع</button><p class="h1">سجّل ككابتن</p>
- <div class="demo"><b>نموذج تجريبي</b><span>الصور والبيانات هنا بتفضل على موبايلك بس، ومش بتتبعت ولا بتتخزن في أي مكان. مفيش تسجيل حقيقي.</span></div>
+ <div class="demo"><b>التسجيل بالرسالة</b><span>بتبعت بياناتك على واتساب، ومفيش رفع صور هنا. هتجيب الورق وقت المقابلة.</span></div>
  <div class="fields">
  <label class="fld"><span>الاسم بالكامل</span><input data-r="name" value="${esc(r.name)}" autocomplete="off"></label>
  <label class="fld"><span>رقم الموبايل</span><input data-r="phone" type="tel" inputmode="tel" value="${esc(r.phone)}" placeholder="01xxxxxxxxx" autocomplete="off"></label>
- <label class="fld"><span>تاريخ الميلاد (لازم 21 سنة أو أكتر)</span><input data-r="dob" type="date" value="${esc(r.dob)}"></label></div>
- <p class="gl2">الصور المطلوبة</p><div class="files">${FILES_DEF.map(([k,t])=>`<label class="file"><input type="file" accept="image/*" data-file="${k}"><span class="file-thumb" id="th-${k}">${r.files[k]?`<img src="${r.files[k].url}" alt="">`:'+'}</span><span class="file-t"><b>${t}</b><span id="fn-${k}">${r.files[k]?esc(r.files[k].name):'اضغط واختار صورة'}</span></span></label>`).join('')}</div>
- <p class="gl2">الضامن</p><div class="fields">
+ <label class="fld"><span>تاريخ الميلاد (لازم 21 سنة أو أكتر)</span><input data-r="dob" type="date" value="${esc(r.dob)}"></label>
+ <label class="fld"><span>منطقتك</span><input data-r="area" value="${esc(r.area)}" placeholder="مثلا: فيصل، الجيزة" autocomplete="off"></label>
+ <label class="fld"><span>الموتوسيكل (النوع والموديل)</span><input data-r="bike" value="${esc(r.bike)}" autocomplete="off"></label>
  <label class="fld"><span>اسم الضامن</span><input data-r="gname" value="${esc(r.gname)}" autocomplete="off"></label>
  <label class="fld"><span>موبايل الضامن</span><input data-r="gphone" type="tel" inputmode="tel" value="${esc(r.gphone)}" placeholder="01xxxxxxxxx" autocomplete="off"></label></div>
+ <div class="demo" style="margin-top:16px"><b>هتجيب معاك وقت المقابلة</b><span>بطاقة الرقم القومي، رخصة القيادة، رخصة الموتوسيكل، الفيش والتشبيه، صورة شخصية، والضامن.</span></div>
  <p id="rst" class="gst rerr"></p>
- <div class="actions"><button class="btn primary" data-act="reg-submit">ابعت الطلب (تجريبي)</button></div>
- <p class="foot">نموذج للعرض فقط. مفيش حاجة بتتبعت.</p>`;}
- if(S.screen==='regdone')return `<div class="done"><span class="check">${icons.check}</span><p class="h1">وصلنا الطلب (تجريبي)</p><p class="done-sub">ده نموذج للعرض بس، ومفيش حاجة اتبعتت أو اتخزنت.</p></div>
- <div class="order"><span class="order-label">اللي اتملّى على موبايلك</span><div class="rows"><div class="row"><span>الاسم</span><b>${ev(S.reg.name)}</b></div><div class="row"><span>الموبايل</span><b>${ev(S.reg.phone)}</b></div><div class="row"><span>السن</span><b>${ageOf(S.reg.dob)} سنة</b></div><div class="row"><span>الصور</span><b>${Object.keys(S.reg.files).length} من ${FILES_DEF.length}</b></div><div class="row"><span>الضامن</span><b>${ev(S.reg.gname)}</b></div></div></div>
- <div class="actions"><button class="btn primary" data-act="reg-clear">امسح كل حاجة وارجع</button></div>
- `;
- if(S.screen==='about')return `<button class="back" data-go="home">${icons.back} رجوع</button><p class="h1">شارك دلوقتي</p><img class="promo" src="promo.png" alt="دلوقتي"><p class="hint">نموذج تجريبي لتطبيق توصيل على موتوسيكل. افتح اللينك من الموبايل وأضفه لشاشتك الرئيسية.</p><div class="actions"><button class="btn primary" data-act="sharelink">شارك اللينك</button><button class="btn" data-act="copylink">انسخ اللينك</button></div>`;
+ <div class="actions"><button class="btn primary wa" data-act="reg-submit">${icons.wa} ابعت الطلب على واتساب</button></div>`;}
+ 
+ if(S.screen==='about')return `<button class="back" data-go="home">${icons.back} رجوع</button><p class="h1">شارك دلوقتي</p><img class="promo" src="promo.png" alt="دلوقتي"><p class="hint">تطبيق توصيل على موتوسيكل: شحنة، مشوار، أو طلب من السوق. افتح اللينك من الموبايل وأضفه لشاشتك الرئيسية.</p><div class="actions"><button class="btn primary" data-act="sharelink">شارك اللينك</button><button class="btn" data-act="copylink">انسخ اللينك</button></div>`;
 if(S.screen==='form'){const er=S.service==='errand';return `<button class="back" data-go="home">${icons.back} رجوع</button><p class="h1">${labels[S.service]}</p>
  <div class="fields"><label class="fld"><span>${er?'هات إيه؟':l.detail}</span><input data-f="${tk()}" value="${esc(f[tk()])}" autocomplete="off"></label></div>
  <div class="geo">
@@ -82,29 +89,18 @@ if(S.screen==='form'){const er=S.service==='errand';return `<button class="back"
  <button class="back" id="ovr" data-act="override" ${auto()?'':'hidden'}>عدّل المسافة بإيدك</button>
  <div class="price"><span><span class="price-label">السعر التقديري</span><span class="price-sub" id="psub">${psub()}</span></span><span class="price-num" id="pnum">${price()} ج</span></div>
 
- <div class="neg"><div class="neg-h"><b>سعرك</b><span class="neg-sub">عدّل السعر لحد ٢٠٪ زيادة أو نقصان والكابتن يرد عليك</span></div>
+ <div class="neg"><div class="neg-h"><b>سعرك</b><span class="neg-sub">اقترح السعر اللي يناسبك لحد ٢٠٪ زيادة أو نقصان، وهنراجعه معاك على واتساب</span></div>
  <div class="stp"><button class="stp-b" data-act="dec" aria-label="أقل">−</button><span class="stp-v" id="offv">${off()} ج</span><button class="stp-b" data-act="inc" aria-label="أكتر">+</button></div>
  <input type="range" id="offr" min="${band()[0]}" max="${band()[1]}" value="${off()}"><div class="neg-r"><span id="offlo">${band()[0]} ج</span><span id="offhi">${band()[1]} ج</span></div></div>
- <div class="actions"><button class="btn primary" data-act="search">اطلب كابتن</button></div>
- <p class="foot">موقعك بيفضل على موبايلك ومش بنحفظه. بنبعته بس لخرائط OpenStreetMap المجانية عشان نحسب المسافة. نموذج تجريبي.</p>`;}
-  if(S.screen==='search')return `<div class="search"><span class="pulse">${icons.bike}</span><p class="search-title">بندور على كابتن قريب</p><p class="search-sub">ثواني ونجيبلك أقرب واحد لـ${esc(S.fields[gk('a')]||'مكانك')}</p></div>`;
- if(S.screen==='captain'){const n=S.neg||evalOffer(off());const acc=n.reply==='accept';return `<button class="back" data-go="form">${icons.back} رجوع</button><p class="h1">لقينالك كابتن</p>
- <div class="cap"><span class="ava">م</span><span class="cap-body"><span class="cap-name">كابتن محمود</span><span class="cap-meta">SYM Jet 14 · أ ب ج ١٢٣٤</span></span><span class="cap-eta">3 د</span></div>
- <div class="rows"><div class="row"><span>من</span><b>${ev(f.from)}</b></div><div class="row"><span>إلى</span><b>${ev(f.to)}</b></div><div class="row"><span>المسافة</span><b>${distTxt()} كم</b></div><div class="row"><span>السعر التقديري</span><b>${price()} ج</b></div><div class="row"><span>عرضك</span><b>${n.offer} ج</b></div></div>
- <div class="bubble ${acc?'ok':''}"><span class="bubble-who">كابتن محمود</span><span class="bubble-t">${acc?`تمام، موافق على ${n.offer} ج.`:`أقدر أعملها بـ ${n.counter} ج.`}</span></div>
- ${acc?`<div class="row total cap-total"><span>السعر المتفق عليه</span><b>${n.offer} ج</b></div><div class="actions"><button class="btn primary" data-act="agree">أكّد الطلب بـ ${n.offer} ج</button><button class="btn ghost" data-act="search">شوف كابتن تاني</button></div>`
- :`<div class="actions"><button class="btn primary" data-act="agree-counter">وافق على ${n.counter} ج</button></div>
- <div class="neg"><div class="neg-h"><b>أو قدّم عرض تاني</b><span class="neg-sub">في حدود ${band()[0]} إلى ${band()[1]} ج</span></div><div class="stp"><button class="stp-b" data-act="cdec" aria-label="أقل">−</button><span class="stp-v">${S.neg.offer} ج</span><button class="stp-b" data-act="cinc" aria-label="أكتر">+</button></div><button class="btn" data-act="resend">ابعت العرض</button></div>
- <div class="actions"><button class="btn ghost" data-act="search">شوف كابتن تاني</button></div>`}`;}
-  if(S.screen==='track')return `<p class="h1">${steps[S.step]}</p>${map(S.step)}
- <div class="eta"><span class="eta-num">${S.step===3?'وصل':Math.max(1,4-S.step)+' دقايق'}</span><span class="eta-label">كابتن محمود · SYM Jet 14</span></div>
- <div class="steps">${steps.map((t,i)=>`<div class="step${i<S.step?' done':''}${i===S.step?' now':''}"><span class="dot"></span><span><span class="step-label">${t}</span>${i===S.step?'<span class="step-note">دلوقتي</span>':''}</span></div>`).join('')}</div>
- <div class="actions"><button class="btn primary" data-act="next">${S.step<3?'الخطوة اللي بعدها':'خلص الطلب'}</button></div>`;
- return `<div class="done"><span class="check">${icons.check}</span><p class="h1">الطلب وصل</p><p class="done-sub">${labels[S.service]} · ${pr} ج</p></div>
- <div class="stars"><span>قيّم كابتن محمود</span><span class="stars-row">${[1,2,3,4,5].map(v=>`<button class="star${v<=S.stars?' on':''}" data-star="${v}" aria-label="${v} نجوم">★</button>`).join('')}</span></div>
- <div class="order"><span class="order-label">ملخص الطلب</span><div class="rows"><div class="row"><span>الخدمة</span><b>${labels[S.service]}</b></div><div class="row"><span>${l.from}</span><b>${ev(f.from)}</b></div><div class="row"><span>${l.to}</span><b>${ev(f.to)}</b></div><div class="row"><span>المسافة</span><b>${distTxt()} كم</b></div><div class="row total"><span>السعر المتفق عليه</span><b>${pr} ج</b></div></div>
- <div class="order-actions"><button class="btn" data-act="copy">انسخ الطلب</button><button class="btn" data-act="share">شارك</button></div></div>
- <div class="actions"><button class="btn" data-act="again">اطلب تاني</button></div>`;
+ <div class="actions"><button class="btn primary" data-act="search">كمّل الطلب</button></div>
+ <p class="foot">موقعك بيفضل على موبايلك ومش بنحفظه، وبنبعت العنوان بس لخرائط OpenStreetMap المجانية عشان نحسب المسافة.</p>`;}
+  if(S.screen==='review'){const er=S.service==='errand',o=off();return `<button class="back" data-go="form">${icons.back} رجوع</button><p class="h1">راجع طلبك</p>
+ <div class="order"><span class="order-label">ملخص الطلب</span><div class="rows"><div class="row"><span>الخدمة</span><b>${labels[S.service]}</b></div>
+ ${er?`<div class="row"><span>المطلوب</span><b>${ev(f.from)}</b></div><div class="row"><span>المحل أو المكان</span><b>${ev(f.to)}</b></div><div class="row"><span>التوصيل لـ</span><b>${ev(f.detail)}</b></div>`:`<div class="row"><span>من</span><b>${ev(f.from)}</b></div><div class="row"><span>إلى</span><b>${ev(f.to)}</b></div><div class="row"><span>${fieldLabels[S.service].detail}</span><b>${ev(f.detail)}</b></div>`}
+ <div class="row"><span>المسافة</span><b>${distTxt()} كم</b></div><div class="row"><span>السعر التقديري</span><b>${price()} ج</b></div><div class="row total"><span>سعرك</span><b>${o} ج</b></div></div></div>
+ <div class="fields" style="margin-top:14px"><label class="fld"><span>ملاحظة (اختياري)</span><input data-note="1" value="${esc(S.note||'')}" placeholder="أي حاجة تحب نعرفها" autocomplete="off"></label></div>
+ <div class="actions"><button class="btn primary wa" data-act="wa-order">${icons.wa} ابعت الطلب على واتساب</button><button class="btn" data-act="copy">انسخ الطلب</button></div>
+ <p class="hint">هيفتح واتساب برسالة جاهزة بالطلب. بعد ما تبعتها هنرد عليك بتأكيد السعر والكابتن.</p>`;}
 }
 function go(s){clearTimeout(timer);S.screen=s;if(s==='captain'&&!S.neg)S.neg=evalOffer(off());if(s==='form'){S.neg=null;S.agreed=null;}render();if(s==='search')timer=setTimeout(()=>go('captain'),2200);}
 function render(){document.getElementById('app').innerHTML=view();window.scrollTo(0,0);}
@@ -183,13 +179,15 @@ app.addEventListener('click',e=>{
    if(r.name.trim().length<3)e.push('اكتب اسمك بالكامل.');
    if(!okPhone(r.phone))e.push('رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01.');
    const ag=ageOf(r.dob);if(ag==null)e.push('اكتب تاريخ ميلادك.');else if(ag<21)e.push('السن لازم يكون 21 سنة أو أكتر.');
-   const miss=FILES_DEF.filter(([k])=>!r.files[k]).map(([,t])=>t);if(miss.length)e.push('لسه ناقص: '+miss.join('، ')+'.');
+   if(r.area.trim().length<2)e.push('اكتب منطقتك.');
+   if(r.bike.trim().length<2)e.push('اكتب نوع الموتوسيكل.');
    if(r.gname.trim().length<3)e.push('اكتب اسم الضامن.');
    if(!okPhone(r.gphone))e.push('موبايل الضامن غلط.');
    if(e.length){document.getElementById('rst').innerHTML=e.map(esc).join('<br>');document.getElementById('rst').scrollIntoView({block:'center'});}
-   else go('regdone');}
-  else if(a==='reg-clear'){Object.values(S.reg.files).forEach(f=>URL.revokeObjectURL(f.url));S.reg={name:'',phone:'',dob:'',gname:'',gphone:'',files:{}};go('home');}
-  else if(a==='search'){S.step=0;S.neg=null;S.agreed=null;go('search');}
+   else{const t=['طلب تسجيل كابتن في دلوقتي','الاسم: '+r.name.trim(),'الموبايل: '+dig(r.phone),'السن: '+ageOf(r.dob)+' سنة','المنطقة: '+r.area.trim(),'الموتوسيكل: '+r.bike.trim(),'الضامن: '+r.gname.trim()+' - '+dig(r.gphone),'هجيب الورق وقت المقابلة: بطاقة، رخصة قيادة، رخصة الموتوسيكل، فيش وتشبيه، صورة شخصية.'].join('\n');location.href=waUrl(t);}}
+  else if(a==='wa-order')location.href=waUrl(orderText());
+  else if(a==='search'){const f=S.fields,er=S.service==='errand';const ok=er?(f.from.trim()&&f.detail.trim()):(f.from.trim()&&f.to.trim());
+   if(!ok){gst(er?'اكتب المطلوب وعنوان التوصيل.':'اكتب مكانك والوجهة الأول.');}else go('review');}
   else if(a==='dec'||a==='inc'){S.offer=clampB(off()+(a==='inc'?2:-2));updPrice();}
   else if(a==='agree'){S.agreed=S.neg.offer;S.step=0;go('track');}
   else if(a==='agree-counter'){S.agreed=S.neg.counter;S.step=0;go('track');}
@@ -206,14 +204,12 @@ app.addEventListener('click',e=>{
   else if(a==='next'){if(S.step<3){S.step++;render();}else go('done');}
   else if(a==='again'){S.stars=0;go('home');}
   else if(a==='copy'){(navigator.clipboard?navigator.clipboard.writeText(orderText()):Promise.reject()).then(()=>toast('اتنسخ'),()=>toast('مقدرتش أنسخ'));}
-  else if(a==='sharelink'){const u=location.href.split('#')[0];if(navigator.share)navigator.share({title:'دلوقتي',text:'جرّب تطبيق دلوقتي (نموذج تجريبي)',url:u}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>toast('اتنسخ'),()=>toast('مقدرتش أنسخ'));}
+  else if(a==='sharelink'){const u=location.href.split('#')[0];if(navigator.share)navigator.share({title:'دلوقتي',text:'جرّب تطبيق دلوقتي',url:u}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>toast('اتنسخ'),()=>toast('مقدرتش أنسخ'));}
   else if(a==='copylink'){(navigator.clipboard?navigator.clipboard.writeText(location.href.split('#')[0]):Promise.reject()).then(()=>toast('اتنسخ'),()=>toast('مقدرتش أنسخ'));}
   else if(a==='share'){if(navigator.share)navigator.share({text:orderText()}).catch(()=>{});else toast('المشاركة مش متاحة على جهازك');}}
 });
-app.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.file;if(!k)return;const f=e.target.files&&e.target.files[0];if(!f)return;
- if(S.reg.files[k])URL.revokeObjectURL(S.reg.files[k].url);const url=URL.createObjectURL(f);S.reg.files[k]={name:f.name,url};
- document.getElementById('th-'+k).innerHTML=`<img src="${url}" alt="">`;document.getElementById('fn-'+k).textContent=f.name;});
 app.addEventListener('input',e=>{
+ if(e.target.dataset&&e.target.dataset.note){S.note=e.target.value;return;}
  if(e.target.dataset&&e.target.dataset.r){S.reg[e.target.dataset.r]=e.target.value;return;}
  if(e.target.dataset.f){S.fields[e.target.dataset.f]=e.target.value;}
  else if(e.target.dataset.g){const k=e.target.dataset.g;S[k]={lat:null,lon:null};S.fields[gk(k)]=e.target.value;S.km=null;S.min=null;S.override=false;updPrice();}
@@ -222,4 +218,4 @@ app.addEventListener('input',e=>{
 });
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.g){e.preventDefault();doSearch(e.target.dataset.g);}});
 render();
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=9').catch(()=>{}));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=10').catch(()=>{}));

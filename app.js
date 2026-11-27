@@ -30,7 +30,9 @@ function view(){
  <p class="where">${icons.pin} موقعك · فيصل، الجيزة</p><p class="h1">محتاج إيه دلوقتي؟</p>
  <div class="tiles">${services.map(s=>`<button class="tile" data-pick="${s.id}"><span class="ico">${icons[s.id]}</span><span class="tile-body"><span class="tile-title">${s.title}</span><span class="tile-sub">${s.sub}</span></span><span class="tile-val">${s.from}</span></button>`).join('')}</div>
  <p class="hint">اختار الخدمة، اكتب التفاصيل، وشوف الطلب بيمشي إزاي.</p>
+ <div class="actions"><button class="btn" data-go="about">شارك التطبيق</button></div>
  <p class="foot">نموذج للعرض. مفيش طلبات حقيقية ولا كباتن، والأسعار تقديرية للتوضيح.</p>`;
+ if(S.screen==='about')return `<button class="back" data-go="home">${icons.back} رجوع</button><p class="h1">شارك دلوقتي</p><img class="promo" src="promo.png" alt="دلوقتي"><p class="hint">نموذج تجريبي لتطبيق توصيل على موتوسيكل. افتح اللينك من الموبايل وأضفه لشاشتك الرئيسية.</p><div class="actions"><button class="btn primary" data-act="sharelink">شارك اللينك</button><button class="btn" data-act="copylink">انسخ اللينك</button></div>`;
  if(S.screen==='form')return `<button class="back" data-go="home">${icons.back} رجوع</button><p class="h1">${labels[S.service]}</p>
  <div class="fields">${['from','to','detail'].map(k=>`<label class="fld"><span>${l[k]}</span><input data-f="${k}" value="${esc(f[k])}" autocomplete="off"></label>`).join('')}</div>
  <div class="slider"><div class="slider-head"><span>المسافة</span><b id="dist">${S.distance} كم</b></div><input type="range" id="range" min="1" max="15" value="${S.distance}"></div>
@@ -65,6 +67,8 @@ app.addEventListener('click',e=>{
   else if(a==='next'){if(S.step<3){S.step++;render();}else go('done');}
   else if(a==='again'){S.stars=0;go('home');}
   else if(a==='copy'){(navigator.clipboard?navigator.clipboard.writeText(orderText()):Promise.reject()).then(()=>toast('اتنسخ'),()=>toast('مقدرتش أنسخ'));}
+  else if(a==='sharelink'){const u=location.href.split('#')[0];if(navigator.share)navigator.share({title:'دلوقتي',text:'جرّب تطبيق دلوقتي (نموذج تجريبي)',url:u}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>toast('اتنسخ'),()=>toast('مقدرتش أنسخ'));}
+  else if(a==='copylink'){(navigator.clipboard?navigator.clipboard.writeText(location.href.split('#')[0]):Promise.reject()).then(()=>toast('اتنسخ'),()=>toast('مقدرتش أنسخ'));}
   else if(a==='share'){if(navigator.share)navigator.share({text:orderText()}).catch(()=>{});else toast('المشاركة مش متاحة على جهازك');}}
 });
 app.addEventListener('input',e=>{

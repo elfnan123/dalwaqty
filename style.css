@@ -62,3 +62,4 @@ button,input{font-family:inherit;font-size:inherit;color:inherit}
 .foot{margin:26px 0 0;color:var(--ink2);font-size:11.5px;line-height:1.7;text-align:center}
 .toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.2s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.promo{display:block;width:100%;height:auto;border:1px solid var(--hair);border-radius:20px}

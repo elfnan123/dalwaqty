@@ -31,7 +31,7 @@ function view(){
  <div class="tiles">${services.map(s=>`<button class="tile" data-pick="${s.id}"><span class="ico">${icons[s.id]}</span><span class="tile-body"><span class="tile-title">${s.title}</span><span class="tile-sub">${s.sub}</span></span><span class="tile-val">${s.from}</span></button>`).join('')}</div>
  <p class="hint">اختار الخدمة، اكتب التفاصيل، وشوف الطلب بيمشي إزاي.</p>
  <div class="actions"><button class="btn" data-go="about">شارك التطبيق</button></div>
- <p class="foot">نموذج للعرض. مفيش طلبات حقيقية ولا كباتن، والأسعار تقديرية للتوضيح.</p>`;
+ <p class="foot">نموذج للعرض. مفيش طلبات حقيقية ولا كباتن، والأسعار تقديرية للتوضيح. · v4</p>`;
  if(S.screen==='about')return `<button class="back" data-go="home">${icons.back} رجوع</button><p class="h1">شارك دلوقتي</p><img class="promo" src="promo.png" alt="دلوقتي"><p class="hint">نموذج تجريبي لتطبيق توصيل على موتوسيكل. افتح اللينك من الموبايل وأضفه لشاشتك الرئيسية.</p><div class="actions"><button class="btn primary" data-act="sharelink">شارك اللينك</button><button class="btn" data-act="copylink">انسخ اللينك</button></div>`;
  if(S.screen==='form')return `<button class="back" data-go="home">${icons.back} رجوع</button><p class="h1">${labels[S.service]}</p>
  <div class="fields">${['from','to','detail'].map(k=>`<label class="fld"><span>${l[k]}</span><input data-f="${k}" value="${esc(f[k])}" autocomplete="off"></label>`).join('')}</div>
@@ -76,4 +76,4 @@ app.addEventListener('input',e=>{
  else if(e.target.id==='range'){S.distance=+e.target.value;document.getElementById('dist').textContent=S.distance+' كم';document.getElementById('pnum').textContent=price()+' ج';document.getElementById('psub').textContent=S.distance+' كم · الكابتن بيأكد السعر قبل ما يبدأ';}
 });
 render();
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=4').catch(()=>{}));

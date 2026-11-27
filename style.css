@@ -6,7 +6,7 @@ button,input{font-family:inherit;font-size:inherit;color:inherit}
 .app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:calc(16px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{display:inline-flex;align-items:center;gap:8px;font-size:16px;font-weight:700}
-.mark{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--teal);color:#fff;font-size:15px}
+.mark{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#FF6A13;color:#fff;font-size:15px}
 .tag{border:1px solid var(--hair);border-radius:999px;padding:3px 10px;color:var(--ink2);font-size:11px}
 .where{display:flex;align-items:center;gap:6px;margin:18px 0 0;color:var(--ink2);font-size:13px}
 .h1{margin:8px 0 16px;font-size:23px;font-weight:700;letter-spacing:-.01em;line-height:1.3}

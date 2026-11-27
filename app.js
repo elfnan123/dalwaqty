@@ -26,7 +26,7 @@ function orderText(){const f=S.fields,l=fieldLabels[S.service];return ['طلب �
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
 function view(){
  const f=S.fields,l=fieldLabels[S.service],pr=price();
- if(S.screen==='home')return `<div class="top"><span class="brand"><span class="mark">د</span>دلوقتي</span><span class="tag">نموذج</span></div>
+ if(S.screen==='home')return `<div class="top"><span class="brand"><span class="mark"><svg viewBox="-34 -34 68 68" width="20" height="20"><path d="M0-30L30-15V15L0 30L-30 15V-15Z" fill="#fff"/><path d="M0-30L30-15L0 0L-30-15Z" fill="#FFD2B3"/><path d="M0 0V30" stroke="#FF6A13" stroke-width="5"/></svg></span>دلوقتي</span><span class="tag">نموذج</span></div>
  <p class="where">${icons.pin} موقعك · فيصل، الجيزة</p><p class="h1">محتاج إيه دلوقتي؟</p>
  <div class="tiles">${services.map(s=>`<button class="tile" data-pick="${s.id}"><span class="ico">${icons[s.id]}</span><span class="tile-body"><span class="tile-title">${s.title}</span><span class="tile-sub">${s.sub}</span></span><span class="tile-val">${s.from}</span></button>`).join('')}</div>
  <p class="hint">اختار الخدمة، اكتب التفاصيل، وشوف الطلب بيمشي إزاي.</p>

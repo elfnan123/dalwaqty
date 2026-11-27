@@ -73,3 +73,5 @@ button,input{font-family:inherit;font-size:inherit;color:inherit}
 .gst{margin:0;min-height:0;color:var(--ink2);font-size:12.5px;line-height:1.6}.gst:empty{display:none}
 [hidden]{display:none!important}
 .geo{grid-template-columns:minmax(0,1fr)}.gf{min-width:0}.grow input{width:100%}
+.lnk{justify-self:start;border:0;background:none;padding:2px 0;color:var(--tealdk);font-size:13px;font-weight:600;text-decoration:underline;cursor:pointer}
+.mapbox{display:grid;gap:8px}#map{height:280px;border-radius:16px;border:1px solid var(--hair);z-index:0}

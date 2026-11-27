@@ -37,14 +37,15 @@ function view(){
  <div class="tiles">${services.map(s=>`<button class="tile" data-pick="${s.id}"><span class="ico">${icons[s.id]}</span><span class="tile-body"><span class="tile-title">${s.title}</span><span class="tile-sub">${s.sub}</span></span><span class="tile-val">${s.from}</span></button>`).join('')}</div>
  <p class="hint">اختار الخدمة، اكتب التفاصيل، وشوف الطلب بيمشي إزاي.</p>
  <div class="actions"><button class="btn" data-go="about">شارك التطبيق</button></div>
- <p class="foot">نموذج للعرض. مفيش طلبات حقيقية ولا كباتن، والأسعار تقديرية للتوضيح. · v6</p>`;
+ <p class="foot">نموذج للعرض. مفيش طلبات حقيقية ولا كباتن، والأسعار تقديرية للتوضيح. · v7</p>`;
  if(S.screen==='about')return `<button class="back" data-go="home">${icons.back} رجوع</button><p class="h1">شارك دلوقتي</p><img class="promo" src="promo.png" alt="دلوقتي"><p class="hint">نموذج تجريبي لتطبيق توصيل على موتوسيكل. افتح اللينك من الموبايل وأضفه لشاشتك الرئيسية.</p><div class="actions"><button class="btn primary" data-act="sharelink">شارك اللينك</button><button class="btn" data-act="copylink">انسخ اللينك</button></div>`;
 if(S.screen==='form'){const er=S.service==='errand';return `<button class="back" data-go="home">${icons.back} رجوع</button><p class="h1">${labels[S.service]}</p>
  <div class="fields"><label class="fld"><span>${er?'هات إيه؟':l.detail}</span><input data-f="${tk()}" value="${esc(f[tk()])}" autocomplete="off"></label></div>
  <div class="geo">
- <div class="gf"><span class="gl">${er?'مكانك (التوصيل)':'مكانك'}</span><div class="grow"><input data-g="a" value="${esc(f[gk('a')])}" placeholder="اكتب عنوانك أو استخدم موقعك" autocomplete="off"><button class="mini" data-act="search-a">ابحث</button></div><button class="loc" data-act="locate">${icons.pin} استخدم موقعي</button><div id="res-a" class="res"></div></div>
- <div class="gf"><span class="gl">${er?'المحل أو المكان':'الوجهة'}</span><div class="grow"><input data-g="b" value="${esc(f.to)}" placeholder="ابحث عن عنوان أو مكان" autocomplete="off"><button class="mini" data-act="search-b">ابحث</button></div><div id="res-b" class="res"></div></div>
- <p id="gst" class="gst"></p></div>
+ <div class="gf"><span class="gl">${er?'مكانك (التوصيل)':'مكانك'}</span><div class="grow"><input data-g="a" value="${esc(f[gk('a')])}" placeholder="اكتب عنوانك أو استخدم موقعك" autocomplete="off"><button class="mini" data-act="search-a">ابحث</button></div><button class="loc" data-act="locate">${icons.pin} استخدم موقعي</button><button class="lnk" data-act="map-a">أو حدد على الخريطة</button><div id="res-a" class="res"></div></div>
+ <div class="gf"><span class="gl">${er?'المحل أو المكان':'الوجهة'}</span><div class="grow"><input data-g="b" value="${esc(f.to)}" placeholder="ابحث عن عنوان أو مكان" autocomplete="off"><button class="mini" data-act="search-b">ابحث</button></div><button class="lnk" data-act="map-b">أو حدد على الخريطة</button><div id="res-b" class="res"></div></div>
+ <p id="gst" class="gst"></p>
+ <div id="mapbox" class="mapbox" hidden><p id="maphint" class="gst"></p><div id="map" dir="ltr"></div><button class="lnk" data-act="map-close">قفل الخريطة</button></div></div>
  <div class="slider" id="slwrap" ${auto()?'hidden':''}><div class="slider-head"><span>المسافة (بإيدك)</span><b id="dist">${distTxt()} كم</b></div><input type="range" id="range" min="1" max="30" value="${Math.round(dist())}"></div>
  <button class="back" id="ovr" data-act="override" ${auto()?'':'hidden'}>عدّل المسافة بإيدك</button>
  <div class="price"><span><span class="price-label">السعر التقديري</span><span class="price-sub" id="psub">${psub()}</span></span><span class="price-num" id="pnum">${pr} ج</span></div>
@@ -83,16 +84,45 @@ async function calc(){
   S.km=Math.max(0.1,Math.round(r.distance/100)/10);S.min=Math.max(1,Math.round(r.duration/60));S.approx=false;gst('');
  }catch(e){S.km=Math.max(0.1,Math.round(hav(S.a,S.b)*1.3*10)/10);S.min=null;S.approx=true;gst('مقدرناش نحسب الطريق بالظبط، ده تقدير تقريبي. تقدر تعدّل المسافة بإيدك.');}
  updPrice();}
+const STOP=['كشري','كشرى','مطعم','محل','كافيه','كافي','كوفي','صيدلية','صيدليه','سوبر','ماركت','سوبرماركت','مخبز','فرن','عيادة','عياده','مستشفى','مدرسة','بنك','شركة','معرض','مول','فرع','عند','قدام','جنب','بجوار','في','فى','هايبر','مغسلة','كوافير','حلواني','حلوانى','فطاير','بيتزا','شاورما','فول','طعمية','مكتبة'];
+const strip=q=>{const t=q.replace(/[،,]/g,' ').split(/\s+/).filter(Boolean);const k=t.filter(w=>!STOP.includes(w));return (k.length?k:t).join(' ');};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function bias(k){const o=S[k==='a'?'b':'a'];const p=S.a.lat!=null?S.a:(o.lat!=null?o:null);return p?{lat:p.lat,lon:p.lon,r:.35}:{lat:30.04,lon:31.2,r:.6};}
+async function nom(q,k){const b=bias(k);const u=`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=eg&accept-language=ar&viewbox=${b.lon-b.r},${b.lat+b.r},${b.lon+b.r},${b.lat-b.r}&q=${encodeURIComponent(q)}`;const j=await jget(u);return j.map(x=>({label:shortName(x.display_name),lat:+x.lat,lon:+x.lon}));}
+async function pho(q,k){const b=bias(k);const j=await jget(`https://photon.komoot.io/api/?limit=6&lat=${b.lat}&lon=${b.lon}&q=${encodeURIComponent(q)}`);
+ return (j.features||[]).filter(f=>!f.properties.countrycode||f.properties.countrycode==='EG').map(f=>{const p=f.properties;return {label:[p.name,p.street,p.district,p.city].filter((x,i,a)=>x&&a.indexOf(x)===i).join('، ')||'مكان على الخريطة',lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]};});}
+function merge(list,add){add.forEach(r=>{if(r.lat!=null&&!list.some(x=>x.label===r.label||(Math.abs(x.lat-r.lat)<.0004&&Math.abs(x.lon-r.lon)<.0004)))list.push(r);});}
 async function doSearch(k){
  const i=document.querySelector(`[data-g="${k}"]`);const q=(i&&i.value||'').trim();const box=document.getElementById('res-'+k);
  if(q.length<2){gst('اكتب اسم الشارع أو المكان الأول.');return;}
  gst('بندور…');box.innerHTML='';
- try{let u=`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=eg&accept-language=ar&q=${encodeURIComponent(q)}`;
-  const o=S.a.lat!=null?S.a:null;if(k==='b'&&o)u+=`&viewbox=${o.lon-.3},${o.lat+.3},${o.lon+.3},${o.lat-.3}`;
-  const j=await jget(u);S.res[k]=j.map(x=>({label:shortName(x.display_name),lat:+x.lat,lon:+x.lon}));
-  if(!S.res[k].length){gst('مالقيناش المكان ده. جرّب اسم تاني، أو عدّل المسافة بإيدك.');S.override=true;updPrice();return;}
-  gst('');box.innerHTML=S.res[k].map((r,n)=>`<button class="rs" data-res="${k}:${n}">${esc(r.label)}</button>`).join('');
- }catch(e){gst('البحث مش شغال دلوقتي. أدخل المسافة بإيدك.');S.override=true;updPrice();}}
+ const st=strip(q),words=st.split(' '),tail=words.slice(-2).join(' ');
+ const steps=[()=>pho(q,k),()=>nom(st,k),()=>pho(st,k),()=>nom(st+' الجيزة',k),()=>nom(st+' القاهرة',k),()=>nom(tail,k)];
+ const list=[];let fails=0;
+ for(let n=0;n<steps.length;n++){
+  try{merge(list,await steps[n]());}catch(e){fails++;}
+  if(list.length>=3)break;
+  if(n<steps.length-1)await sleep(1100);
+ }
+ const bb=bias(k);list.sort((x,y)=>hav(bb,x)-hav(bb,y));S.res[k]=list.slice(0,6);
+ if(!list.length){gst(fails>=steps.length-1?'البحث مش شغال دلوقتي. حدد المكان على الخريطة أو أدخل المسافة بإيدك.':'مالقيناش المكان ده. جرّب اسم الشارع والمنطقة بس، أو حدده على الخريطة.');openMap(k);return;}
+ gst('اختار المكان الصح من القايمة، أو حدده على الخريطة.');box.innerHTML=S.res[k].map((r,n)=>`<button class="rs" data-res="${k}:${n}">${esc(r.label)}</button>`).join('');
+}
+let LMAP=null,LMARK=null,LLOAD=null;
+function loadLeaflet(){if(window.L)return Promise.resolve();if(LLOAD)return LLOAD;LLOAD=new Promise((ok,no)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='lib/leaflet.css?v=7';document.head.appendChild(c);const j=document.createElement('script');j.src='lib/leaflet.js?v=7';j.onload=ok;j.onerror=()=>{LLOAD=null;no();};document.head.appendChild(j);});return LLOAD;}
+async function openMap(k){
+ const w=document.getElementById('mapbox');if(!w)return;w.hidden=false;w.dataset.k=k;document.getElementById('maphint').textContent=(k==='a'?'اضغط على الخريطة عشان تحط دبوس مكانك':'اضغط على الخريطة عشان تحط دبوس الوجهة');
+ try{await loadLeaflet();}catch(e){gst('الخريطة مش شغالة دلوقتي. أدخل المسافة بإيدك.');S.override=true;updPrice();w.hidden=true;return;}
+ const other=S[k==='a'?'b':'a'];const o=S[k].lat!=null?S[k]:(other.lat!=null?other:{lat:30.04,lon:31.22});
+ if(!LMAP||LMAP._container!==document.getElementById('map')){LMAP=L.map('map',{zoomControl:true}).setView([o.lat,o.lon],o.lat===30.04?12:14);L.Icon.Default.imagePath='lib/images/';
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(LMAP);LMARK=null;
+  LMAP.on('click',async ev=>{const kk=document.getElementById('mapbox').dataset.k;const {lat,lng}=ev.latlng;if(LMARK)LMARK.setLatLng(ev.latlng);else LMARK=L.marker(ev.latlng).addTo(LMAP);
+   let label='نقطة على الخريطة';setPlace(kk,{label,lat,lon:lng});gst('بنحدد العنوان…');calc();
+   try{const j=await jget(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&accept-language=ar&lat=${lat}&lon=${lng}`,8000);if(j&&j.display_name){label=shortName(j.display_name);setPlace(kk,{label,lat,lon:lng});}}catch(e){}gst('');});}
+ else{LMAP.setView([o.lat,o.lon],o.lat===30.04?12:14);}
+ setTimeout(()=>LMAP.invalidateSize(),50);
+ if(S[k].lat!=null){if(LMARK)LMARK.setLatLng([S[k].lat,S[k].lon]);else LMARK=L.marker([S[k].lat,S[k].lon]).addTo(LMAP);}else if(LMARK){LMAP.removeLayer(LMARK);LMARK=null;}
+}
 function locate(){
  if(!navigator.geolocation){gst('جهازك مش بيدعم تحديد الموقع. اكتب العنوان أو أدخل المسافة بإيدك.');return;}
  gst('بنحدد موقعك…');
@@ -112,6 +142,9 @@ app.addEventListener('click',e=>{
   if(a==='search'){S.step=0;go('search');}
   else if(a==='locate')locate();
   else if(a==='search-a')doSearch('a');
+  else if(a==='map-a')openMap('a');
+  else if(a==='map-b')openMap('b');
+  else if(a==='map-close'){document.getElementById('mapbox').hidden=true;}
   else if(a==='search-b')doSearch('b');
   else if(a==='override'){S.override=true;S.distance=Math.max(1,Math.round(S.km||4));updPrice();}
   else if(a==='confirm'){S.step=0;go('track');}
@@ -129,4 +162,4 @@ app.addEventListener('input',e=>{
 });
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.g){e.preventDefault();doSearch(e.target.dataset.g);}});
 render();
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=6').catch(()=>{}));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=7').catch(()=>{}));

@@ -62,7 +62,7 @@ function view(){
  <div class="tiles">${services.map(s=>`<button class="tile" data-pick="${s.id}"><span class="ico">${icons[s.id]}</span><span class="tile-body"><span class="tile-title">${s.title}</span><span class="tile-sub">${s.sub}</span></span><span class="tile-val">${s.from}</span></button>`).join('')}</div>
  <p class="hint">اختار الخدمة واكتب التفاصيل، والطلب بيتبعت على واتساب.</p>
  <div class="actions"><button class="btn" data-go="about">شارك التطبيق</button><button class="btn" data-go="reg">سجّل ككابتن</button></div>
- <p class="foot">الطلب بيوصل لصاحب التطبيق على واتساب وهو اللي بيرتبلك الكابتن. السعر اللي تختاره نهائي ومفيش فصال: نقبله أو نعتذر. · v11</p>`;
+ <p class="foot">الطلب بيوصل لصاحب التطبيق على واتساب وهو اللي بيرتبلك الكابتن. السعر اللي تختاره نهائي ومفيش فصال: نقبله أو نعتذر. · v13</p>`;
  if(S.screen==='reg'){const r=S.reg;return `<button class="back" data-go="home">${icons.back} رجوع</button><p class="h1">سجّل ككابتن</p>
  <div class="demo"><b>التسجيل بالرسالة</b><span>بتبعت بياناتك على واتساب، ومفيش رفع صور هنا. هتجيب الورق وقت المقابلة.</span></div>
  <div class="fields">

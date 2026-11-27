@@ -50,7 +50,7 @@ function orderText(){const f=S.fields,er=S.service==='errand',o=off(),L=[];
  L.push('طلب جديد من تطبيق دلوقتي','الخدمة: '+labels[S.service]);
  if(er){L.push('المطلوب: '+(f.from||'—'),'المحل أو المكان: '+(f.to||'—'),'التوصيل لـ: '+(f.detail||'—'));}
  else{L.push('من: '+(f.from||'—'),'إلى: '+(f.to||'—'),fieldLabels[S.service].detail+': '+(f.detail||'—'));}
- L.push('المسافة: '+distTxt()+' كم','السعر التقديري: '+price()+' ج','السعر اللي أنا عايزه: '+o+' ج');
+ L.push('المسافة: '+distTxt()+' كم','السعر التقديري: '+price()+' ج','السعر اللي عرضته: '+o+' ج (سعر نهائي، من غير فصال)');
  if(S.note&&S.note.trim())L.push('ملاحظة: '+S.note.trim());
  const m1=gmap(S.a),m2=gmap(S.b);if(m1)L.push('موقعي: '+m1);if(m2)L.push('الوجهة: '+m2);
  return L.join('\n');}
@@ -62,7 +62,7 @@ function view(){
  <div class="tiles">${services.map(s=>`<button class="tile" data-pick="${s.id}"><span class="ico">${icons[s.id]}</span><span class="tile-body"><span class="tile-title">${s.title}</span><span class="tile-sub">${s.sub}</span></span><span class="tile-val">${s.from}</span></button>`).join('')}</div>
  <p class="hint">اختار الخدمة واكتب التفاصيل، والطلب بيتبعت على واتساب.</p>
  <div class="actions"><button class="btn" data-go="about">شارك التطبيق</button><button class="btn" data-go="reg">سجّل ككابتن</button></div>
- <p class="foot">الطلب بيوصل لصاحب التطبيق على واتساب وهو اللي بيرتبلك الكابتن. الأسعار تقديرية وبتتأكد على واتساب. · v10</p>`;
+ <p class="foot">الطلب بيوصل لصاحب التطبيق على واتساب وهو اللي بيرتبلك الكابتن. السعر اللي تختاره نهائي ومفيش فصال: نقبله أو نعتذر. · v11</p>`;
  if(S.screen==='reg'){const r=S.reg;return `<button class="back" data-go="home">${icons.back} رجوع</button><p class="h1">سجّل ككابتن</p>
  <div class="demo"><b>التسجيل بالرسالة</b><span>بتبعت بياناتك على واتساب، ومفيش رفع صور هنا. هتجيب الورق وقت المقابلة.</span></div>
  <div class="fields">
@@ -89,7 +89,7 @@ if(S.screen==='form'){const er=S.service==='errand';return `<button class="back"
  <button class="back" id="ovr" data-act="override" ${auto()?'':'hidden'}>عدّل المسافة بإيدك</button>
  <div class="price"><span><span class="price-label">السعر التقديري</span><span class="price-sub" id="psub">${psub()}</span></span><span class="price-num" id="pnum">${price()} ج</span></div>
 
- <div class="neg"><div class="neg-h"><b>سعرك</b><span class="neg-sub">اقترح السعر اللي يناسبك لحد ٢٠٪ زيادة أو نقصان، وهنراجعه معاك على واتساب</span></div>
+ <div class="neg"><div class="neg-h"><b>سعرك</b><span class="neg-sub">اختار السعر اللي يناسبك لحد ٢٠٪ زيادة أو نقصان. ده سعر نهائي، من غير فصال على واتساب: يا نقبله يا نعتذر</span></div>
  <div class="stp"><button class="stp-b" data-act="dec" aria-label="أقل">−</button><span class="stp-v" id="offv">${off()} ج</span><button class="stp-b" data-act="inc" aria-label="أكتر">+</button></div>
  <input type="range" id="offr" min="${band()[0]}" max="${band()[1]}" value="${off()}"><div class="neg-r"><span id="offlo">${band()[0]} ج</span><span id="offhi">${band()[1]} ج</span></div></div>
  <div class="actions"><button class="btn primary" data-act="search">كمّل الطلب</button></div>
@@ -97,10 +97,10 @@ if(S.screen==='form'){const er=S.service==='errand';return `<button class="back"
   if(S.screen==='review'){const er=S.service==='errand',o=off();return `<button class="back" data-go="form">${icons.back} رجوع</button><p class="h1">راجع طلبك</p>
  <div class="order"><span class="order-label">ملخص الطلب</span><div class="rows"><div class="row"><span>الخدمة</span><b>${labels[S.service]}</b></div>
  ${er?`<div class="row"><span>المطلوب</span><b>${ev(f.from)}</b></div><div class="row"><span>المحل أو المكان</span><b>${ev(f.to)}</b></div><div class="row"><span>التوصيل لـ</span><b>${ev(f.detail)}</b></div>`:`<div class="row"><span>من</span><b>${ev(f.from)}</b></div><div class="row"><span>إلى</span><b>${ev(f.to)}</b></div><div class="row"><span>${fieldLabels[S.service].detail}</span><b>${ev(f.detail)}</b></div>`}
- <div class="row"><span>المسافة</span><b>${distTxt()} كم</b></div><div class="row"><span>السعر التقديري</span><b>${price()} ج</b></div><div class="row total"><span>سعرك</span><b>${o} ج</b></div></div></div>
+ <div class="row"><span>المسافة</span><b>${distTxt()} كم</b></div><div class="row"><span>السعر التقديري</span><b>${price()} ج</b></div><div class="row total"><span>سعرك (نهائي)</span><b>${o} ج</b></div></div></div>
  <div class="fields" style="margin-top:14px"><label class="fld"><span>ملاحظة (اختياري)</span><input data-note="1" value="${esc(S.note||'')}" placeholder="أي حاجة تحب نعرفها" autocomplete="off"></label></div>
  <div class="actions"><button class="btn primary wa" data-act="wa-order">${icons.wa} ابعت الطلب على واتساب</button><button class="btn" data-act="copy">انسخ الطلب</button></div>
- <p class="hint">هيفتح واتساب برسالة جاهزة بالطلب. بعد ما تبعتها هنرد عليك بتأكيد السعر والكابتن.</p>`;}
+ <p class="hint">هيفتح واتساب برسالة جاهزة بالطلب. السعر اللي بتبعته سعر نهائي ومفيش فصال: هنرد عليك بالقبول مع الكابتن، أو بالاعتذار.</p>`;}
 }
 function go(s){clearTimeout(timer);S.screen=s;if(s==='captain'&&!S.neg)S.neg=evalOffer(off());if(s==='form'){S.neg=null;S.agreed=null;}render();if(s==='search')timer=setTimeout(()=>go('captain'),2200);}
 function render(){document.getElementById('app').innerHTML=view();window.scrollTo(0,0);}
@@ -218,4 +218,4 @@ app.addEventListener('input',e=>{
 });
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.g){e.preventDefault();doSearch(e.target.dataset.g);}});
 render();
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=10').catch(()=>{}));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=11').catch(()=>{}));

@@ -47,7 +47,7 @@ const price=()=>{const p=pricing[S.service];return Math.max(p.min,Math.round(p.b
 function map(p){const pts=[[36,118],[150,62],[222,46],[268,30]];const [cx,cy]=pts[Math.min(p,3)];
  return `<svg class="map" viewBox="0 0 300 150" aria-hidden="true"><defs><pattern id="g" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0v24" fill="none" stroke="#eeeae7"/></pattern></defs><rect width="300" height="150" fill="#f7f5f3"/><rect width="300" height="150" fill="url(#g)"/><path d="M36 118C96 118 92 66 150 62S232 50 268 30" fill="none" stroke="#cfd8d4" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/><circle cx="36" cy="118" r="5" fill="#251f21"/><circle cx="268" cy="30" r="5" fill="#73a89a"/><circle cx="${cx}" cy="${cy}" r="9" fill="#73a89a" opacity=".18"/><circle cx="${cx}" cy="${cy}" r="4.5" fill="#4c8074"/></svg>`;}
 function orderText(){const f=S.fields,er=S.service==='errand',o=off(),L=[];
- L.push('طلب جديد من تطبيق دلوقتي','الخدمة: '+labels[S.service]);
+ L.push('طلب جديد من تطبيق يلا طيّر','الخدمة: '+labels[S.service]);
  if(er){L.push('المطلوب: '+(f.from||'—'),'المحل أو المكان: '+(f.to||'—'),'التوصيل لـ: '+(f.detail||'—'));}
  else{L.push('من: '+(f.from||'—'),'إلى: '+(f.to||'—'),fieldLabels[S.service].detail+': '+(f.detail||'—'));}
  L.push('المسافة: '+distTxt()+' كم','السعر التقديري: '+price()+' ج','السعر اللي عرضته: '+o+' ج (سعر نهائي، من غير فصال)');
@@ -57,7 +57,7 @@ function orderText(){const f=S.fields,er=S.service==='errand',o=off(),L=[];
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
 function view(){
  const f=S.fields,l=fieldLabels[S.service],pr=fare();
- if(S.screen==='home')return `<div class="top"><span class="brand"><span class="mark"><svg viewBox="-34 -34 68 68" width="20" height="20"><path d="M0-30L30-15V15L0 30L-30 15V-15Z" fill="#fff"/><path d="M0-30L30-15L0 0L-30-15Z" fill="#FFD2B3"/><path d="M0 0V30" stroke="#FF6A13" stroke-width="5"/></svg></span>دلوقتي</span><span class="tag">إصدار أولي</span></div>
+ if(S.screen==='home')return `<div class="top"><span class="brand"><span class="mark"><svg viewBox="-34 -34 68 68" width="20" height="20"><path d="M0-30L30-15V15L0 30L-30 15V-15Z" fill="#fff"/><path d="M0-30L30-15L0 0L-30-15Z" fill="#FFD2B3"/><path d="M0 0V30" stroke="#FF6A13" stroke-width="5"/></svg></span>يلا طيّر</span><span class="tag">إصدار أولي</span></div>
  <p class="where">${icons.pin} هنحدد موقعك لما تطلب</p><p class="h1">محتاج إيه دلوقتي؟</p>
  <div class="tiles">${services.map(s=>`<button class="tile" data-pick="${s.id}"><span class="ico">${icons[s.id]}</span><span class="tile-body"><span class="tile-title">${s.title}</span><span class="tile-sub">${s.sub}</span></span><span class="tile-val">${s.from}</span></button>`).join('')}</div>
  <p class="hint">اختار الخدمة واكتب التفاصيل، والطلب بيتبعت على واتساب.</p>
@@ -77,7 +77,7 @@ function view(){
  <p id="rst" class="gst rerr"></p>
  <div class="actions"><button class="btn primary wa" data-act="reg-submit">${icons.wa} ابعت الطلب على واتساب</button></div>`;}
  
- if(S.screen==='about')return `<button class="back" data-go="home">${icons.back} رجوع</button><p class="h1">شارك دلوقتي</p><img class="promo" src="promo.png" alt="دلوقتي"><p class="hint">تطبيق توصيل على موتوسيكل: شحنة، مشوار، أو طلب من السوق. افتح اللينك من الموبايل وأضفه لشاشتك الرئيسية.</p><div class="actions"><button class="btn primary" data-act="sharelink">شارك اللينك</button><button class="btn" data-act="copylink">انسخ اللينك</button></div>`;
+ if(S.screen==='about')return `<button class="back" data-go="home">${icons.back} رجوع</button><p class="h1">شارك يلا طيّر</p><img class="promo" src="promo.png" alt="يلا طيّر"><p class="hint">تطبيق توصيل على موتوسيكل: شحنة، مشوار، أو طلب من السوق. افتح اللينك من الموبايل وأضفه لشاشتك الرئيسية.</p><div class="actions"><button class="btn primary" data-act="sharelink">شارك اللينك</button><button class="btn" data-act="copylink">انسخ اللينك</button></div>`;
 if(S.screen==='form'){const er=S.service==='errand';return `<button class="back" data-go="home">${icons.back} رجوع</button><p class="h1">${labels[S.service]}</p>
  <div class="fields"><label class="fld"><span>${er?'هات إيه؟':l.detail}</span><input data-f="${tk()}" value="${esc(f[tk()])}" autocomplete="off"></label></div>
  <div class="geo">
@@ -184,7 +184,7 @@ app.addEventListener('click',e=>{
    if(r.gname.trim().length<3)e.push('اكتب اسم الضامن.');
    if(!okPhone(r.gphone))e.push('موبايل الضامن غلط.');
    if(e.length){document.getElementById('rst').innerHTML=e.map(esc).join('<br>');document.getElementById('rst').scrollIntoView({block:'center'});}
-   else{const t=['طلب تسجيل كابتن في دلوقتي','الاسم: '+r.name.trim(),'الموبايل: '+dig(r.phone),'السن: '+ageOf(r.dob)+' سنة','المنطقة: '+r.area.trim(),'الموتوسيكل: '+r.bike.trim(),'الضامن: '+r.gname.trim()+' - '+dig(r.gphone),'هجيب الورق وقت المقابلة: بطاقة، رخصة قيادة، رخصة الموتوسيكل، فيش وتشبيه، صورة شخصية.'].join('\n');location.href=waUrl(t);}}
+   else{const t=['طلب تسجيل كابتن في يلا طيّر','الاسم: '+r.name.trim(),'الموبايل: '+dig(r.phone),'السن: '+ageOf(r.dob)+' سنة','المنطقة: '+r.area.trim(),'الموتوسيكل: '+r.bike.trim(),'الضامن: '+r.gname.trim()+' - '+dig(r.gphone),'هجيب الورق وقت المقابلة: بطاقة، رخصة قيادة، رخصة الموتوسيكل، فيش وتشبيه، صورة شخصية.'].join('\n');location.href=waUrl(t);}}
   else if(a==='wa-order')location.href=waUrl(orderText());
   else if(a==='search'){const f=S.fields,er=S.service==='errand';const ok=er?(f.from.trim()&&f.detail.trim()):(f.from.trim()&&f.to.trim());
    if(!ok){gst(er?'اكتب المطلوب وعنوان التوصيل.':'اكتب مكانك والوجهة الأول.');}else go('review');}
@@ -204,7 +204,7 @@ app.addEventListener('click',e=>{
   else if(a==='next'){if(S.step<3){S.step++;render();}else go('done');}
   else if(a==='again'){S.stars=0;go('home');}
   else if(a==='copy'){(navigator.clipboard?navigator.clipboard.writeText(orderText()):Promise.reject()).then(()=>toast('اتنسخ'),()=>toast('مقدرتش أنسخ'));}
-  else if(a==='sharelink'){const u=location.href.split('#')[0];if(navigator.share)navigator.share({title:'دلوقتي',text:'جرّب تطبيق دلوقتي',url:u}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>toast('اتنسخ'),()=>toast('مقدرتش أنسخ'));}
+  else if(a==='sharelink'){const u=location.href.split('#')[0];if(navigator.share)navigator.share({title:'يلا طيّر',text:'جرّب تطبيق يلا طيّر',url:u}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>toast('اتنسخ'),()=>toast('مقدرتش أنسخ'));}
   else if(a==='copylink'){(navigator.clipboard?navigator.clipboard.writeText(location.href.split('#')[0]):Promise.reject()).then(()=>toast('اتنسخ'),()=>toast('مقدرتش أنسخ'));}
   else if(a==='share'){if(navigator.share)navigator.share({text:orderText()}).catch(()=>{});else toast('المشاركة مش متاحة على جهازك');}}
 });

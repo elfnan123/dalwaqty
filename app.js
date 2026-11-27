@@ -33,11 +33,11 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.cla
 function view(){
  const f=S.fields,l=fieldLabels[S.service],pr=price();
  if(S.screen==='home')return `<div class="top"><span class="brand"><span class="mark"><svg viewBox="-34 -34 68 68" width="20" height="20"><path d="M0-30L30-15V15L0 30L-30 15V-15Z" fill="#fff"/><path d="M0-30L30-15L0 0L-30-15Z" fill="#FFD2B3"/><path d="M0 0V30" stroke="#FF6A13" stroke-width="5"/></svg></span>دلوقتي</span><span class="tag">نموذج</span></div>
- <p class="where">${icons.pin} موقعك · فيصل، الجيزة</p><p class="h1">محتاج إيه دلوقتي؟</p>
+ <p class="where">${icons.pin} هنحدد موقعك لما تطلب</p><p class="h1">محتاج إيه دلوقتي؟</p>
  <div class="tiles">${services.map(s=>`<button class="tile" data-pick="${s.id}"><span class="ico">${icons[s.id]}</span><span class="tile-body"><span class="tile-title">${s.title}</span><span class="tile-sub">${s.sub}</span></span><span class="tile-val">${s.from}</span></button>`).join('')}</div>
  <p class="hint">اختار الخدمة، اكتب التفاصيل، وشوف الطلب بيمشي إزاي.</p>
  <div class="actions"><button class="btn" data-go="about">شارك التطبيق</button></div>
- <p class="foot">نموذج للعرض. مفيش طلبات حقيقية ولا كباتن، والأسعار تقديرية للتوضيح. · v5</p>`;
+ <p class="foot">نموذج للعرض. مفيش طلبات حقيقية ولا كباتن، والأسعار تقديرية للتوضيح. · v6</p>`;
  if(S.screen==='about')return `<button class="back" data-go="home">${icons.back} رجوع</button><p class="h1">شارك دلوقتي</p><img class="promo" src="promo.png" alt="دلوقتي"><p class="hint">نموذج تجريبي لتطبيق توصيل على موتوسيكل. افتح اللينك من الموبايل وأضفه لشاشتك الرئيسية.</p><div class="actions"><button class="btn primary" data-act="sharelink">شارك اللينك</button><button class="btn" data-act="copylink">انسخ اللينك</button></div>`;
 if(S.screen==='form'){const er=S.service==='errand';return `<button class="back" data-go="home">${icons.back} رجوع</button><p class="h1">${labels[S.service]}</p>
  <div class="fields"><label class="fld"><span>${er?'هات إيه؟':l.detail}</span><input data-f="${tk()}" value="${esc(f[tk()])}" autocomplete="off"></label></div>
@@ -129,4 +129,4 @@ app.addEventListener('input',e=>{
 });
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.g){e.preventDefault();doSearch(e.target.dataset.g);}});
 render();
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=5').catch(()=>{}));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=6').catch(()=>{}));

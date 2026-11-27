@@ -5,9 +5,15 @@ const services = [
 const labels={parcel:'شحنة صغيرة',ride:'مشوار',errand:'طلب من السوق'};
 const pricing={parcel:{base:15,perKm:6,min:20},ride:{base:12,perKm:5,min:18},errand:{base:20,perKm:6,min:25}};
 const fieldLabels={parcel:{from:'بتروح منين؟',to:'رايحة فين؟',detail:'الشحنة إيه؟'},ride:{from:'بتروح منين؟',to:'رايحة فين؟',detail:'ملاحظة للكابتن'},errand:{from:'هات إيه؟',to:'من فين؟',detail:'توصّله فين؟'}};
-const starters={parcel:{from:'فيصل، الجيزة',to:'الدقي، الجيزة',detail:'شنطة صغيرة'},ride:{from:'فيصل، الجيزة',to:'المهندسين',detail:''},errand:{from:'عيش ولبن وفاكهة',to:'سوبر ماركت قريب',detail:'فيصل، الجيزة'}};
+const starters={parcel:{from:'',to:'',detail:'شنطة صغيرة'},ride:{from:'',to:'',detail:''},errand:{from:'عيش ولبن وفاكهة',to:'',detail:''}};
 const steps=['الكابتن جاي عليك','استلم الحاجة','في الطريق','وصل'];
-const S={screen:'home',service:'parcel',distance:4,fields:{...starters.parcel},step:0,stars:0};
+const S={screen:'home',service:'parcel',distance:4,fields:{...starters.parcel},step:0,stars:0,a:{lat:null,lon:null},b:{lat:null,lon:null},km:null,min:null,approx:false,override:false,res:{a:[],b:[]}};
+const gk=k=>k==='a'?(S.service==='errand'?'detail':'from'):'to';
+const tk=()=>S.service==='errand'?'from':'detail';
+const auto=()=>S.km!=null&&!S.override;
+const dist=()=>auto()?S.km:S.distance;
+const distTxt=()=>{const d=dist();return Number.isInteger(d)?String(d):d.toFixed(1);};
+const ev=x=>esc(x)||'—';
 let timer=null;
 const sv=(d,w=22)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const icons={
@@ -19,10 +25,10 @@ const icons={
  check:sv('<path d="m5 12.5 4.5 4.5L19 7.5"/>',26),
  back:sv('<path d="M10 6l6 6-6 6"/>',16)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const price=()=>{const p=pricing[S.service];return Math.max(p.min,Math.round(p.base+p.perKm*S.distance));};
+const price=()=>{const p=pricing[S.service];return Math.max(p.min,Math.round(p.base+p.perKm*Math.max(1,dist())));};
 function map(p){const pts=[[36,118],[150,62],[222,46],[268,30]];const [cx,cy]=pts[Math.min(p,3)];
  return `<svg class="map" viewBox="0 0 300 150" aria-hidden="true"><defs><pattern id="g" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0v24" fill="none" stroke="#eeeae7"/></pattern></defs><rect width="300" height="150" fill="#f7f5f3"/><rect width="300" height="150" fill="url(#g)"/><path d="M36 118C96 118 92 66 150 62S232 50 268 30" fill="none" stroke="#cfd8d4" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/><circle cx="36" cy="118" r="5" fill="#251f21"/><circle cx="268" cy="30" r="5" fill="#73a89a"/><circle cx="${cx}" cy="${cy}" r="9" fill="#73a89a" opacity=".18"/><circle cx="${cx}" cy="${cy}" r="4.5" fill="#4c8074"/></svg>`;}
-function orderText(){const f=S.fields,l=fieldLabels[S.service];return ['طلب جديد',`الخدمة: ${labels[S.service]}`,`${l.from}: ${f.from}`,`${l.to}: ${f.to}`,`${l.detail}: ${f.detail||'—'}`,`المسافة: ${S.distance} كم`,`السعر التقديري: ${price()} ج`].join('\n');}
+function orderText(){const f=S.fields,l=fieldLabels[S.service];return ['طلب جديد',`الخدمة: ${labels[S.service]}`,`${l.from}: ${f.from}`,`${l.to}: ${f.to}`,`${l.detail}: ${f.detail||'—'}`,`المسافة: ${distTxt()} كم`,`السعر التقديري: ${price()} ج`].join('\n');}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
 function view(){
  const f=S.fields,l=fieldLabels[S.service],pr=price();
@@ -31,17 +37,23 @@ function view(){
  <div class="tiles">${services.map(s=>`<button class="tile" data-pick="${s.id}"><span class="ico">${icons[s.id]}</span><span class="tile-body"><span class="tile-title">${s.title}</span><span class="tile-sub">${s.sub}</span></span><span class="tile-val">${s.from}</span></button>`).join('')}</div>
  <p class="hint">اختار الخدمة، اكتب التفاصيل، وشوف الطلب بيمشي إزاي.</p>
  <div class="actions"><button class="btn" data-go="about">شارك التطبيق</button></div>
- <p class="foot">نموذج للعرض. مفيش طلبات حقيقية ولا كباتن، والأسعار تقديرية للتوضيح. · v4</p>`;
+ <p class="foot">نموذج للعرض. مفيش طلبات حقيقية ولا كباتن، والأسعار تقديرية للتوضيح. · v5</p>`;
  if(S.screen==='about')return `<button class="back" data-go="home">${icons.back} رجوع</button><p class="h1">شارك دلوقتي</p><img class="promo" src="promo.png" alt="دلوقتي"><p class="hint">نموذج تجريبي لتطبيق توصيل على موتوسيكل. افتح اللينك من الموبايل وأضفه لشاشتك الرئيسية.</p><div class="actions"><button class="btn primary" data-act="sharelink">شارك اللينك</button><button class="btn" data-act="copylink">انسخ اللينك</button></div>`;
- if(S.screen==='form')return `<button class="back" data-go="home">${icons.back} رجوع</button><p class="h1">${labels[S.service]}</p>
- <div class="fields">${['from','to','detail'].map(k=>`<label class="fld"><span>${l[k]}</span><input data-f="${k}" value="${esc(f[k])}" autocomplete="off"></label>`).join('')}</div>
- <div class="slider"><div class="slider-head"><span>المسافة</span><b id="dist">${S.distance} كم</b></div><input type="range" id="range" min="1" max="15" value="${S.distance}"></div>
- <div class="price"><span><span class="price-label">السعر التقديري</span><span class="price-sub" id="psub">${S.distance} كم · الكابتن بيأكد السعر قبل ما يبدأ</span></span><span class="price-num" id="pnum">${pr} ج</span></div>
- <div class="actions"><button class="btn primary" data-act="search">اطلب كابتن</button></div>`;
- if(S.screen==='search')return `<div class="search"><span class="pulse">${icons.bike}</span><p class="search-title">بندور على كابتن قريب</p><p class="search-sub">ثواني ونجيبلك أقرب واحد لـ${esc(f.from)}</p></div>`;
+if(S.screen==='form'){const er=S.service==='errand';return `<button class="back" data-go="home">${icons.back} رجوع</button><p class="h1">${labels[S.service]}</p>
+ <div class="fields"><label class="fld"><span>${er?'هات إيه؟':l.detail}</span><input data-f="${tk()}" value="${esc(f[tk()])}" autocomplete="off"></label></div>
+ <div class="geo">
+ <div class="gf"><span class="gl">${er?'مكانك (التوصيل)':'مكانك'}</span><div class="grow"><input data-g="a" value="${esc(f[gk('a')])}" placeholder="اكتب عنوانك أو استخدم موقعك" autocomplete="off"><button class="mini" data-act="search-a">ابحث</button></div><button class="loc" data-act="locate">${icons.pin} استخدم موقعي</button><div id="res-a" class="res"></div></div>
+ <div class="gf"><span class="gl">${er?'المحل أو المكان':'الوجهة'}</span><div class="grow"><input data-g="b" value="${esc(f.to)}" placeholder="ابحث عن عنوان أو مكان" autocomplete="off"><button class="mini" data-act="search-b">ابحث</button></div><div id="res-b" class="res"></div></div>
+ <p id="gst" class="gst"></p></div>
+ <div class="slider" id="slwrap" ${auto()?'hidden':''}><div class="slider-head"><span>المسافة (بإيدك)</span><b id="dist">${distTxt()} كم</b></div><input type="range" id="range" min="1" max="30" value="${Math.round(dist())}"></div>
+ <button class="back" id="ovr" data-act="override" ${auto()?'':'hidden'}>عدّل المسافة بإيدك</button>
+ <div class="price"><span><span class="price-label">السعر التقديري</span><span class="price-sub" id="psub">${psub()}</span></span><span class="price-num" id="pnum">${pr} ج</span></div>
+ <div class="actions"><button class="btn primary" data-act="search">اطلب كابتن</button></div>
+ <p class="foot">موقعك بيفضل على موبايلك ومش بنحفظه. بنبعته بس لخرائط OpenStreetMap المجانية عشان نحسب المسافة. نموذج تجريبي.</p>`;}
+  if(S.screen==='search')return `<div class="search"><span class="pulse">${icons.bike}</span><p class="search-title">بندور على كابتن قريب</p><p class="search-sub">ثواني ونجيبلك أقرب واحد لـ${esc(S.fields[gk('a')]||'مكانك')}</p></div>`;
  if(S.screen==='captain')return `<button class="back" data-go="form">${icons.back} رجوع</button><p class="h1">لقينالك كابتن</p>
  <div class="cap"><span class="ava">م</span><span class="cap-body"><span class="cap-name">كابتن محمود</span><span class="cap-meta">SYM Jet 14 · أ ب ج ١٢٣٤</span></span><span class="cap-eta">3 د</span></div>
- <div class="rows"><div class="row"><span>من</span><b>${esc(f.from)}</b></div><div class="row"><span>إلى</span><b>${esc(f.to)}</b></div><div class="row"><span>المسافة</span><b>${S.distance} كم</b></div><div class="row total"><span>السعر</span><b>${pr} ج</b></div></div>
+ <div class="rows"><div class="row"><span>من</span><b>${ev(f.from)}</b></div><div class="row"><span>إلى</span><b>${ev(f.to)}</b></div><div class="row"><span>المسافة</span><b>${distTxt()} كم</b></div><div class="row total"><span>السعر</span><b>${pr} ج</b></div></div>
  <div class="actions"><button class="btn primary" data-act="confirm">أكّد الطلب</button><button class="btn ghost" data-act="search">شوف كابتن تاني</button></div>`;
  if(S.screen==='track')return `<p class="h1">${steps[S.step]}</p>${map(S.step)}
  <div class="eta"><span class="eta-num">${S.step===3?'وصل':Math.max(1,4-S.step)+' دقايق'}</span><span class="eta-label">كابتن محمود · SYM Jet 14</span></div>
@@ -49,20 +61,59 @@ function view(){
  <div class="actions"><button class="btn primary" data-act="next">${S.step<3?'الخطوة اللي بعدها':'خلص الطلب'}</button></div>`;
  return `<div class="done"><span class="check">${icons.check}</span><p class="h1">الطلب وصل</p><p class="done-sub">${labels[S.service]} · ${pr} ج</p></div>
  <div class="stars"><span>قيّم كابتن محمود</span><span class="stars-row">${[1,2,3,4,5].map(v=>`<button class="star${v<=S.stars?' on':''}" data-star="${v}" aria-label="${v} نجوم">★</button>`).join('')}</span></div>
- <div class="order"><span class="order-label">ملخص الطلب</span><div class="rows"><div class="row"><span>الخدمة</span><b>${labels[S.service]}</b></div><div class="row"><span>${l.from}</span><b>${esc(f.from)}</b></div><div class="row"><span>${l.to}</span><b>${esc(f.to)}</b></div><div class="row"><span>المسافة</span><b>${S.distance} كم</b></div><div class="row total"><span>السعر التقديري</span><b>${pr} ج</b></div></div>
+ <div class="order"><span class="order-label">ملخص الطلب</span><div class="rows"><div class="row"><span>الخدمة</span><b>${labels[S.service]}</b></div><div class="row"><span>${l.from}</span><b>${ev(f.from)}</b></div><div class="row"><span>${l.to}</span><b>${ev(f.to)}</b></div><div class="row"><span>المسافة</span><b>${distTxt()} كم</b></div><div class="row total"><span>السعر التقديري</span><b>${pr} ج</b></div></div>
  <div class="order-actions"><button class="btn" data-act="copy">انسخ الطلب</button><button class="btn" data-act="share">شارك</button></div></div>
  <div class="actions"><button class="btn" data-act="again">اطلب تاني</button></div>`;
 }
 function go(s){clearTimeout(timer);S.screen=s;render();if(s==='search')timer=setTimeout(()=>go('captain'),2200);}
 function render(){document.getElementById('app').innerHTML=view();window.scrollTo(0,0);}
+
+function psub(){return auto()?`${distTxt()} كم${S.min?' · حوالي '+S.min+' دقيقة':''}${S.approx?' · تقريبي':''} · الكابتن بيأكد السعر قبل ما يبدأ`:`${distTxt()} كم · الكابتن بيأكد السعر قبل ما يبدأ`;}
+function updPrice(){const q=id=>document.getElementById(id);if(!q('pnum'))return;q('pnum').textContent=price()+' ج';q('psub').textContent=psub();q('dist').textContent=distTxt()+' كم';q('range').value=Math.round(dist());q('slwrap').hidden=auto();q('ovr').hidden=!auto();}
+function gst(m){const e=document.getElementById('gst');if(e)e.textContent=m||'';}
+function setPlace(k,p){S[k]={lat:p.lat,lon:p.lon};S.fields[gk(k)]=p.label;const i=document.querySelector(`[data-g="${k}"]`);if(i)i.value=p.label;}
+const shortName=d=>String(d).split('،').slice(0,3).join('،').split(', ').slice(0,3).join('، ');
+async function jget(url,ms=10000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{signal:c.signal,headers:{'Accept':'application/json'}});if(!r.ok)throw new Error(r.status);return await r.json();}finally{clearTimeout(t);}}
+function hav(a,b){const R=6371,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dn=t(b.lon-a.lon);const h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+async function calc(){
+ if(S.a.lat==null||S.b.lat==null){S.km=null;updPrice();return;}
+ gst('بنحسب المسافة…');S.override=false;
+ try{const j=await jget(`https://router.project-osrm.org/route/v1/driving/${S.a.lon},${S.a.lat};${S.b.lon},${S.b.lat}?overview=false`);
+  const r=j.routes&&j.routes[0];if(!r)throw new Error('noroute');
+  S.km=Math.max(0.1,Math.round(r.distance/100)/10);S.min=Math.max(1,Math.round(r.duration/60));S.approx=false;gst('');
+ }catch(e){S.km=Math.max(0.1,Math.round(hav(S.a,S.b)*1.3*10)/10);S.min=null;S.approx=true;gst('مقدرناش نحسب الطريق بالظبط، ده تقدير تقريبي. تقدر تعدّل المسافة بإيدك.');}
+ updPrice();}
+async function doSearch(k){
+ const i=document.querySelector(`[data-g="${k}"]`);const q=(i&&i.value||'').trim();const box=document.getElementById('res-'+k);
+ if(q.length<2){gst('اكتب اسم الشارع أو المكان الأول.');return;}
+ gst('بندور…');box.innerHTML='';
+ try{let u=`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=eg&accept-language=ar&q=${encodeURIComponent(q)}`;
+  const o=S.a.lat!=null?S.a:null;if(k==='b'&&o)u+=`&viewbox=${o.lon-.3},${o.lat+.3},${o.lon+.3},${o.lat-.3}`;
+  const j=await jget(u);S.res[k]=j.map(x=>({label:shortName(x.display_name),lat:+x.lat,lon:+x.lon}));
+  if(!S.res[k].length){gst('مالقيناش المكان ده. جرّب اسم تاني، أو عدّل المسافة بإيدك.');S.override=true;updPrice();return;}
+  gst('');box.innerHTML=S.res[k].map((r,n)=>`<button class="rs" data-res="${k}:${n}">${esc(r.label)}</button>`).join('');
+ }catch(e){gst('البحث مش شغال دلوقتي. أدخل المسافة بإيدك.');S.override=true;updPrice();}}
+function locate(){
+ if(!navigator.geolocation){gst('جهازك مش بيدعم تحديد الموقع. اكتب العنوان أو أدخل المسافة بإيدك.');return;}
+ gst('بنحدد موقعك…');
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  const lat=pos.coords.latitude,lon=pos.coords.longitude;let label='موقعي الحالي';
+  try{const j=await jget(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&accept-language=ar&lat=${lat}&lon=${lon}`,8000);if(j&&j.display_name)label=shortName(j.display_name);}catch(e){}
+  setPlace('a',{label,lat,lon});gst('');calc();
+ },err=>{gst(err.code===1?'مسمحتش بتحديد الموقع. اكتب عنوانك أو أدخل المسافة بإيدك.':'مقدرناش نحدد موقعك. اكتب عنوانك أو أدخل المسافة بإيدك.');S.override=true;updPrice();},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});}
 const app=document.getElementById('app');
 app.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.pick){S.service=b.dataset.pick;S.fields={...starters[S.service]};go('form');}
+ if(b.dataset.res){const [k,n]=b.dataset.res.split(':');setPlace(k,S.res[k][+n]);S.res[k]=[];document.getElementById('res-'+k).innerHTML='';gst('');calc();}
+ else if(b.dataset.pick){S.service=b.dataset.pick;S.fields={...starters[S.service]};S.a={lat:null,lon:null};S.b={lat:null,lon:null};S.km=null;S.min=null;S.override=false;S.distance=4;S.res={a:[],b:[]};go('form');}
  else if(b.dataset.go)go(b.dataset.go);
  else if(b.dataset.star){S.stars=+b.dataset.star;const y=window.scrollY;render();window.scrollTo(0,y);}
  else if(b.dataset.act){const a=b.dataset.act;
   if(a==='search'){S.step=0;go('search');}
+  else if(a==='locate')locate();
+  else if(a==='search-a')doSearch('a');
+  else if(a==='search-b')doSearch('b');
+  else if(a==='override'){S.override=true;S.distance=Math.max(1,Math.round(S.km||4));updPrice();}
   else if(a==='confirm'){S.step=0;go('track');}
   else if(a==='next'){if(S.step<3){S.step++;render();}else go('done');}
   else if(a==='again'){S.stars=0;go('home');}
@@ -73,7 +124,9 @@ app.addEventListener('click',e=>{
 });
 app.addEventListener('input',e=>{
  if(e.target.dataset.f){S.fields[e.target.dataset.f]=e.target.value;}
- else if(e.target.id==='range'){S.distance=+e.target.value;document.getElementById('dist').textContent=S.distance+' كم';document.getElementById('pnum').textContent=price()+' ج';document.getElementById('psub').textContent=S.distance+' كم · الكابتن بيأكد السعر قبل ما يبدأ';}
+ else if(e.target.dataset.g){const k=e.target.dataset.g;S[k]={lat:null,lon:null};S.fields[gk(k)]=e.target.value;S.km=null;S.min=null;S.override=false;updPrice();}
+ else if(e.target.id==='range'){S.distance=+e.target.value;S.override=true;updPrice();}
 });
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.g){e.preventDefault();doSearch(e.target.dataset.g);}});
 render();
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=4').catch(()=>{}));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=5').catch(()=>{}));
